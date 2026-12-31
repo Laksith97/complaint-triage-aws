@@ -3,7 +3,7 @@
 | Assessment criterion | Evidence |
 |---|---|
 | Automated cloud ML pipeline | [Pipeline run](01-pipeline-succeeded.png) |
-| Evaluation gate and failure test | [Gate condition](02-gate-condition.png), [local test output](local-tests.txt) |
+| Evaluation gate and failure test | [Gate condition](02-gate-condition.png), [gate test in CI](02-gate-test.png), [local test output](local-tests.txt) |
 | Model registry, versioning and approval | [Approved model version](03-model-registry-approved.png) |
 | Separate CI/CD deployment workflow | [Deployment run](04-github-deploy-run.png), [CI run](05-ci-run.png) |
 | Authenticated inference | [Signed invocation](06-invoke-endpoint.png), [unsigned request rejected](07-unsigned-request-forbidden.png) |
