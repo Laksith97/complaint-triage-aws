@@ -2,24 +2,23 @@
 
 ```mermaid
 flowchart LR
-  subgraph Build["Model build"]
-    D[Synthetic CSV in S3] --> T[Train] --> E[Evaluate] --> G{Recall >= 0.50 and accuracy >= 0.70?}
-    G -- no --> F[Pipeline fails]
-    G -- yes --> R[Model Registry: pending]
+  subgraph Build["Model build and release"]
+    D["Synthetic CSV in S3"] --> T["Train"] --> E["Evaluate"] --> G{"Billing recall and accuracy pass?"}
+    G -- no --> F["Pipeline fails"]
+    G -- yes --> R["Model Registry: pending"]
+    R --> H["Human approval"]
+    H --> CD["GitHub Actions deploy via OIDC"]
   end
-  R --> H[Human approval]
-  H --> CD[GitHub Actions deploy via OIDC]
-  CD --> EP[SageMaker endpoint]
+  CD --> EP["SageMaker endpoint"]
 
   subgraph Run["Inference"]
-    U[Support agent] -- SigV4 --> L[Lambda Function URL, AWS_IAM]
-    L --> M[1. Mask PII and Guardrail input check]
-    M --> EP
-    EP --> B[2. Bedrock model]
-    B --> V[3. Guardrail output check and schema validation]
-    V -- all pass --> Q[ROUTED to queue]
-    V -- any failure --> MR[MANUAL_REVIEW]
+    U["Support agent"] -- "SigV4 signed request" --> L["Triage Lambda (Function URL, AWS_IAM)"]
+    L -- "masked text" --> EP
+    L -- "input and output checks" --> GR["Bedrock Guardrail"]
+    L -- "masked text" --> B["Bedrock foundation model"]
+    L -- "all checks pass" --> Q["ROUTED to queue"]
+    L -- "any failure" --> MR["MANUAL_REVIEW"]
   end
 ```
 
-The arrows inside *Inference* show the order of the Lambda's calls; the endpoint does not call Bedrock. A blocked or unavailable guardrail ends the request before any model call.
+The Lambda works in this order: mask PII, guardrail input check, classify, foundation model, guardrail output check, schema validation. A blocked or unavailable guardrail ends the request before any model call.

@@ -45,7 +45,7 @@ Resources:
       CodeUri: src/
       Handler: app.lambda_handler
       Runtime: python3.13
-      Timeout: 90
+      Timeout: 120
       MemorySize: 256
       FunctionUrlConfig:
         AuthType: AWS_IAM

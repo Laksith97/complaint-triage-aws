@@ -50,7 +50,7 @@ To use other types: `export WORKSHOP_TRAINING_INSTANCE_TYPE=ml.m5.large WORKSHOP
 bash scripts/deploy.sh release-v1
 ```
 
-**3. GitHub deployment access.** Get the subject with `gh api repos/<OWNER>/<REPO> --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id):ref:refs/heads/main"'`, then:
+**3. GitHub deployment access.** Get the subject with `gh api repos/Laksith97/complaint-triage-aws --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id):ref:refs/heads/main"'`, then:
 
 ```bash
 bash scripts/setup-github-iam.sh '<subject>'
@@ -72,6 +72,12 @@ aws sagemaker update-model-package --model-package-arn $arn --model-approval-sta
 
 ```bash
 aws sagemaker-runtime invoke-endpoint --endpoint-name sagemaker-ai-signal-insight-action-workshop --content-type application/json --body fileb://events/complaint.json out.json && cat out.json
+```
+
+An unsigned request to the triage API must be rejected with `Forbidden` (run after step 7):
+
+```bash
+curl -i -X POST "$(aws cloudformation describe-stacks --stack-name complaint-triage-app --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" --output text)" -d '{"message":"test"}'
 ```
 
 **7. Deploy the triage app:**
