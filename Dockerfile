@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/python:3.13.14-slim AS base
+FROM python:3.13.14-slim AS base
 WORKDIR /opt/program
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
